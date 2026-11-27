@@ -3,208 +3,374 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wildbound</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wildbound V2</title>
 <style>
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  background:#101713;
-  color:#edf3e9;
-  font-family:Arial,sans-serif;
-}
-header {
-  padding:22px;
-  background:#1b2920;
-  border-bottom:1px solid #425344;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-h1 { margin:0; letter-spacing:4px; }
-main { max-width:950px; margin:auto; padding:24px; }
-.panel {
-  background:#1b2920;
-  border:1px solid #405344;
-  border-radius:12px;
-  padding:20px;
-  margin-bottom:20px;
-}
-button {
-  background:#b48a42;
-  color:#17170f;
-  border:0;
-  border-radius:7px;
-  padding:12px 18px;
-  font-weight:bold;
-  cursor:pointer;
-  margin:5px;
-}
-button:hover { background:#d4ad66; }
-button:disabled { opacity:.4; cursor:not-allowed; }
-.grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-  gap:14px;
-}
-.creature {
-  background:#26382c;
-  border:1px solid #50644f;
-  border-radius:10px;
-  padding:15px;
-  text-align:center;
-}
-.art {
-  font-size:65px;
-  padding:15px;
-}
-.muted { color:#aab9a9; }
-.gold { color:#e6c477; }
-#message { min-height:30px; color:#e6c477; }
-nav { display:flex; flex-wrap:wrap; gap:5px; }
+*{box-sizing:border-box}
+body{margin:0;background:#172c20;color:#f5f1df;font-family:Arial,sans-serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+.panel{position:fixed;background:#14271feF;border:1px solid #77936d;border-radius:12px;padding:14px;box-shadow:0 5px 20px #0005}
+#header{top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center}
+#header h2{margin:0;letter-spacing:3px;color:#c8e2a6}
+#stats{font-size:13px}
+#journal{top:90px;left:12px;width:205px}
+#collection{top:90px;right:12px;width:190px}
+h3{margin:0 0 9px;color:#c8e2a6}
+p{font-size:12px;line-height:1.5;color:#d0d8c9}
+button{background:#b6d294;color:#203322;border:0;border-radius:7px;padding:9px 12px;font-weight:bold;cursor:pointer;margin:3px}
+button:hover{background:#d5e9b5}
+#controls{bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#message{bottom:65px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+#modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center}
+#modalBox{background:#203b2b;border:1px solid #9bb77c;border-radius:15px;padding:25px;width:300px}
+input{padding:9px;width:100%;margin:8px 0;border-radius:7px;border:1px solid #9bb77c;background:#15271e;color:white}
+@media(max-width:600px){#journal{width:155px;top:85px}#collection{width:145px;top:85px}#header h2{font-size:16px}.panel{padding:9px}#message{font-size:11px}}
 </style>
 </head>
 <body>
+<canvas id="game"></canvas>
 
-<header>
-  <h1>WILDBOUND</h1>
-  <span class="gold">VERSION 0.1</span>
-</header>
+<div id="header" class="panel">
+<h2>✦ WILDBOUND</h2>
+<div id="stats">Shards: <b id="shards">0</b> | Discoveries: <b id="found">0</b>/5</div>
+</div>
 
-<main>
-  <section class="panel">
-    <h2>Your Adventure</h2>
-    <p class="muted">Welcome, Explorer. A mysterious world awaits.</p>
-    <p>Level: <b id="level">1</b></p>
-    <p>Gold: <b id="gold">100</b></p>
-    <p>Creatures discovered: <b id="count">0</b></p>
-  </section>
+<div id="journal" class="panel">
+<h3>Explorer Journal</h3>
+<b>A Curious Beginning</b>
+<p>Discover three creatures hidden throughout the Verdant Wilds.</p>
+<p id="quest">Progress: 0/3</p>
+<button onclick="customize()">Customize Explorer</button>
+</div>
 
-  <section class="panel">
-    <h2>Emerald Forest</h2>
-    <p class="muted">An ancient forest filled with mysterious creatures.</p>
-    <button onclick="discover()">Explore & Discover</button>
-    <p id="message"></p>
-  </section>
+<div id="collection" class="panel">
+<h3>Bestiary</h3>
+<p id="creatures">No discoveries yet...</p>
+</div>
 
-  <section class="panel">
-    <h2>Your Collection</h2>
-    <div class="grid" id="collection"></div>
-  </section>
+<div id="message" class="panel">WASD / Arrow keys to move · Click to walk · E to discover creatures</div>
 
-  <section class="panel">
-    <h2>Creature Training</h2>
-    <p class="muted">Select a creature from your collection to train it.</p>
-    <div id="training">No creatures yet.</div>
-  </section>
+<div id="controls" class="panel">
+<button onclick="customize()">Customize</button>
+<button onclick="showBestiary()">Bestiary</button>
+<button onclick="saveGame()">Save</button>
+</div>
 
-  <section class="panel">
-    <h2>Adventure Journal</h2>
-    <div id="journal" class="muted">Your adventure begins...</div>
-  </section>
-</main>
+<div id="modal">
+<div id="modalBox">
+<h3>Customize Explorer</h3>
+<p>Choose your explorer's name and outfit color.</p>
+<input id="playerName" maxlength="16" placeholder="Explorer name">
+<input id="playerColor" type="color" value="#b9784f">
+<button onclick="applyCustomization()">Save</button>
+<button onclick="closeModal()">Cancel</button>
+</div>
+</div>
 
 <script>
-const species = [
-  {name:"Ember Fox",art:"🦊",rarity:"Common",power:12},
-  {name:"Moon Owl",art:"🦉",rarity:"Common",power:14},
-  {name:"Forest Wolf",art:"🐺",rarity:"Common",power:16},
-  {name:"Crystal Bear",art:"🐻",rarity:"Rare",power:25},
-  {name:"Storm Griffin",art:"🦅",rarity:"Epic",power:40},
-  {name:"Ancient Dragon",art:"🐉",rarity:"Legendary",power:65}
-];
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
 
-let game = JSON.parse(localStorage.getItem("wildbound-save") || "null") || {
-  gold:100,
-  level:1,
-  creatures:[],
-  journal:["You entered the Emerald Forest."]
+let W=0,H=0;
+function resize(){
+ W=canvas.width=innerWidth;
+ H=canvas.height=innerHeight;
+}
+addEventListener("resize",resize);
+resize();
+
+const world={w:2200,h:1600};
+
+let player={
+ x:1100,y:800,speed:230,
+ name:"Explorer",color:"#b9784f",
+ target:null
 };
 
-let selected = null;
+let camera={x:0,y:0};
+let shards=0;
+let discovered=[];
+let keys={};
 
-function save() {
-  localStorage.setItem("wildbound-save",JSON.stringify(game));
+const creatures=[
+ {name:"Ember Fox",emoji:"🦊",x:760,y:510,color:"#e58a4b",rarity:"Uncommon"},
+ {name:"Mossback Tortoise",emoji:"🐢",x:1450,y:650,color:"#8da878",rarity:"Common"},
+ {name:"Moon Owl",emoji:"🦉",x:1080,y:1120,color:"#b9a5d4",rarity:"Rare"},
+ {name:"Crystal Fawn",emoji:"🦌",x:1780,y:1080,color:"#83c7c0",rarity:"Epic"},
+ {name:"Sproutling",emoji:"🌱",x:510,y:1180,color:"#a4c77a",rarity:"Common"}
+];
+
+let trees=[];
+let seed=9281;
+function random(){
+ seed=(seed*1664525+1013904223)>>>0;
+ return seed/4294967296;
+}
+for(let i=0;i<260;i++){
+ trees.push({
+  x:random()*world.w,
+  y:random()*world.h,
+  r:18+random()*20
+ });
 }
 
-function update() {
-  document.getElementById("gold").textContent=game.gold;
-  document.getElementById("level").textContent=game.level;
-  document.getElementById("count").textContent=game.creatures.length;
-
-  document.getElementById("collection").innerHTML=
-    game.creatures.map((c,i)=>`
-      <div class="creature">
-        <div class="art">${c.art}</div>
-        <h3>${c.name}</h3>
-        <p class="gold">${c.rarity}</p>
-        <p>Level ${c.level} · Power ${c.power}</p>
-        <button onclick="selectCreature(${i})">Select</button>
-      </div>
-    `).join("") || "<p>No creatures discovered yet!</p>";
-
-  document.getElementById("journal").innerHTML=
-    game.journal.slice(0,8).map(x=>"<p>"+x+"</p>").join("");
-
-  save();
+function saveGame(){
+ localStorage.setItem("wildboundSave",JSON.stringify({
+  player,shards,discovered
+ }));
+ alert("Game saved!");
 }
 
-function discover() {
-  const roll=Math.random();
-  let rarity="Common";
-  if(roll<0.015) rarity="Legendary";
-  else if(roll<0.07) rarity="Epic";
-  else if(roll<0.25) rarity="Rare";
-
-  const possible=species.filter(s=>s.rarity===rarity);
-  const s=possible[Math.floor(Math.random()*possible.length)];
-
-  const creature={
-    name:s.name,
-    art:s.art,
-    rarity:s.rarity,
-    power:s.power,
-    level:1
-  };
-
-  game.creatures.push(creature);
-  game.journal.unshift("Discovered a "+s.rarity+" "+s.name+"!");
-  document.getElementById("message").textContent=
-    "You discovered a "+s.rarity+" "+s.name+"!";
-  update();
-}
-
-function selectCreature(i) {
-  selected=i;
-  const c=game.creatures[i];
-
-  document.getElementById("training").innerHTML=`
-    <h3>${c.art} ${c.name}</h3>
-    <p>Level: ${c.level}</p>
-    <p>Power: ${c.power}</p>
-    <p>Training costs 25 gold.</p>
-    <button onclick="train()">Train Creature</button>
-  `;
-}
-
-function train() {
-  if(selected===null) return;
-  if(game.gold<25) {
-    alert("Not enough gold!");
-    return;
+function loadGame(){
+ try{
+  const data=JSON.parse(localStorage.getItem("wildboundSave"));
+  if(data){
+   Object.assign(player,data.player);
+   shards=data.shards||0;
+   discovered=data.discovered||[];
   }
+ }catch(e){}
+}
+loadGame();
 
-  const c=game.creatures[selected];
-  game.gold-=25;
-  c.level++;
-  c.power+=5;
-
-  game.journal.unshift(c.name+" reached level "+c.level+"!");
-  update();
-  selectCreature(selected);
+function updateUI(){
+ document.getElementById("shards").textContent=shards;
+ document.getElementById("found").textContent=discovered.length;
+ document.getElementById("quest").textContent=
+  "Progress: "+Math.min(discovered.length,3)+"/3";
+ document.getElementById("creatures").innerHTML=
+  discovered.length?
+  discovered.map(n=>{
+   const c=creatures.find(x=>x.name===n);
+   return c?c.emoji+" "+c.name+"<br><small>"+c.rarity+"</small><br>":"";
+  }).join(""):"No discoveries yet...";
 }
 
-update();
+function customize(){
+ document.getElementById("playerName").value=player.name;
+ document.getElementById("playerColor").value=player.color;
+ document.getElementById("modal").style.display="flex";
+}
+function closeModal(){
+ document.getElementById("modal").style.display="none";
+}
+function applyCustomization(){
+ player.name=document.getElementById("playerName").value||"Explorer";
+ player.color=document.getElementById("playerColor").value;
+ closeModal();
+ saveGame();
+}
+
+function showBestiary(){
+ alert("Discovered: "+discovered.length+"/5\n"+discovered.join(", "));
+}
+
+function interact(){
+ let nearest=null;
+ let distance=75;
+
+ for(const c of creatures){
+  const d=Math.hypot(player.x-c.x,player.y-c.y);
+  if(d<distance){
+   nearest=c;
+   distance=d;
+  }
+ }
+
+ if(!nearest){
+  document.getElementById("message").textContent="No creature nearby. Explore the forest!";
+  return;
+ }
+
+ if(discovered.includes(nearest.name)){
+  document.getElementById("message").textContent="You already discovered "+nearest.name;
+  return;
+ }
+
+ discovered.push(nearest.name);
+ let reward=nearest.rarity==="Epic"?25:nearest.rarity==="Rare"?15:10;
+ shards+=reward;
+ updateUI();
+ saveGame();
+
+ document.getElementById("message").textContent=
+  "Discovered "+nearest.name+"! +"+reward+" shards!";
+}
+
+addEventListener("keydown",e=>{
+ const k=e.key.toLowerCase();
+ keys[k]=true;
+ if(k==="e")interact();
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+canvas.addEventListener("click",e=>{
+ player.target={
+  x:e.clientX+camera.x,
+  y:e.clientY+camera.y
+ };
+});
+
+function drawWorld(){
+ ctx.fillStyle="#294b37";
+ ctx.fillRect(0,0,world.w,world.h);
+
+ // Forest clearings
+ for(let i=0;i<35;i++){
+  ctx.fillStyle=i%2?"#31563c":"#355b40";
+  ctx.beginPath();
+  ctx.ellipse((i*593)%world.w,(i*887)%world.h,150,85,0,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // Winding path
+ ctx.strokeStyle="#958365";
+ ctx.lineWidth=75;
+ ctx.lineCap="round";
+ ctx.beginPath();
+ ctx.moveTo(250,840);
+ ctx.bezierCurveTo(560,720,570,400,980,480);
+ ctx.bezierCurveTo(1330,560,1300,930,1710,850);
+ ctx.stroke();
+
+ // Pond
+ ctx.fillStyle="#477f7b";
+ ctx.beginPath();
+ ctx.ellipse(1110,810,205,130,-.25,0,Math.PI*2);
+ ctx.fill();
+
+ // Trees
+ for(const t of trees){
+  ctx.fillStyle="#203b2b";
+  ctx.beginPath();
+  ctx.ellipse(t.x+4,t.y+13,t.r,t.r*.65,0,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#32643d";
+  ctx.beginPath();
+  ctx.arc(t.x,t.y,t.r,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#4b8050";
+  ctx.beginPath();
+  ctx.arc(t.x-5,t.y-6,t.r*.65,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // Ancient arch
+ ctx.fillStyle="#89947a";
+ ctx.fillRect(1060,360,18,78);
+ ctx.fillRect(1128,360,18,78);
+ ctx.fillRect(1054,350,98,17);
+ ctx.fillStyle="#c4d59a";
+ ctx.font="12px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("OLD WAYSTONE",1102,330);
+}
+
+function drawCreature(c){
+ ctx.fillStyle="#15251c";
+ ctx.beginPath();
+ ctx.ellipse(c.x,c.y+13,17,7,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle=c.color;
+ ctx.beginPath();
+ ctx.arc(c.x,c.y,13,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="white";
+ ctx.beginPath();
+ ctx.arc(c.x-4,c.y-3,2,0,Math.PI*2);
+ ctx.arc(c.x+4,c.y-3,2,0,Math.PI*2);
+ ctx.fill();
+
+ if(!discovered.includes(c.name)){
+  ctx.strokeStyle="#f1e5a0";
+  ctx.beginPath();
+  ctx.arc(c.x,c.y,19,0,Math.PI*2);
+  ctx.stroke();
+ }
+
+ ctx.fillStyle="white";
+ ctx.font="11px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(c.name,c.x,c.y-24);
+}
+
+function drawPlayer(){
+ ctx.fillStyle="#14251c";
+ ctx.beginPath();
+ ctx.ellipse(player.x,player.y+13,14,7,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle=player.color;
+ ctx.beginPath();
+ ctx.arc(player.x,player.y-3,8,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#d9b28b";
+ ctx.beginPath();
+ ctx.arc(player.x,player.y-12,6,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="white";
+ ctx.font="12px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(player.name,player.x,player.y-25);
+}
+
+let last=performance.now();
+
+function gameLoop(now){
+ const dt=Math.min((now-last)/1000,.04);
+ last=now;
+
+ let dx=0,dy=0;
+
+ if(keys.w||keys.arrowup)dy--;
+ if(keys.s||keys.arrowdown)dy++;
+ if(keys.a||keys.arrowleft)dx--;
+ if(keys.d||keys.arrowright)dx++;
+
+ if(dx||dy){
+  const len=Math.hypot(dx,dy);
+  player.x+=dx/len*player.speed*dt;
+  player.y+=dy/len*player.speed*dt;
+  player.target=null;
+ }else if(player.target){
+  const vx=player.target.x-player.x;
+  const vy=player.target.y-player.y;
+  const d=Math.hypot(vx,vy);
+  if(d<5)player.target=null;
+  else{
+   player.x+=vx/d*Math.min(player.speed*dt,d);
+   player.y+=vy/d*Math.min(player.speed*dt,d);
+  }
+ }
+
+ player.x=Math.max(20,Math.min(world.w-20,player.x));
+ player.y=Math.max(20,Math.min(world.h-20,player.y));
+
+ camera.x=Math.max(0,Math.min(world.w-W,player.x-W/2));
+ camera.y=Math.max(0,Math.min(world.h-H,player.y-H/2));
+
+ ctx.clearRect(0,0,W,H);
+ ctx.save();
+ ctx.translate(-camera.x,-camera.y);
+
+ drawWorld();
+ creatures.forEach(drawCreature);
+ drawPlayer();
+
+ ctx.restore();
+
+ requestAnimationFrame(gameLoop);
+}
+
+updateUI();
+requestAnimationFrame(gameLoop);
 </script>
 </body>
 </html>
