@@ -3,374 +3,790 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wildbound V2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wildbound V2 — Realms of Wonder</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 *{box-sizing:border-box}
-body{margin:0;background:#172c20;color:#f5f1df;font-family:Arial,sans-serif;overflow:hidden}
-canvas{display:block;width:100vw;height:100vh}
-.panel{position:fixed;background:#14271feF;border:1px solid #77936d;border-radius:12px;padding:14px;box-shadow:0 5px 20px #0005}
-#header{top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center}
-#header h2{margin:0;letter-spacing:3px;color:#c8e2a6}
-#stats{font-size:13px}
-#journal{top:90px;left:12px;width:205px}
-#collection{top:90px;right:12px;width:190px}
-h3{margin:0 0 9px;color:#c8e2a6}
-p{font-size:12px;line-height:1.5;color:#d0d8c9}
-button{background:#b6d294;color:#203322;border:0;border-radius:7px;padding:9px 12px;font-weight:bold;cursor:pointer;margin:3px}
-button:hover{background:#d5e9b5}
-#controls{bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap}
-#message{bottom:65px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
-#modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center}
-#modalBox{background:#203b2b;border:1px solid #9bb77c;border-radius:15px;padding:25px;width:300px}
-input{padding:9px;width:100%;margin:8px 0;border-radius:7px;border:1px solid #9bb77c;background:#15271e;color:white}
-@media(max-width:600px){#journal{width:155px;top:85px}#collection{width:145px;top:85px}#header h2{font-size:16px}.panel{padding:9px}#message{font-size:11px}}
+body{margin:0;overflow:hidden;background:#101b16;color:#fff;font-family:Inter,Arial}
+canvas{display:block}
+#ui{position:fixed;inset:0;pointer-events:none}
+.panel{background:linear-gradient(145deg,#10231de8,#101a19dc);border:1px solid #c9d9b02e;border-radius:12px;box-shadow:0 8px 30px #0005;backdrop-filter:blur(9px)}
+#logo{position:absolute;top:18px;left:20px;padding:12px 17px}
+#logo strong{display:block;font:700 21px Cinzel;color:#ead7a3;letter-spacing:2px}
+#logo small{font-size:9px;letter-spacing:3px;color:#a5c2a0}
+#topRight{position:absolute;top:18px;right:20px;padding:12px 16px;text-align:right;font-size:12px;line-height:1.9;color:#cbd8c6}
+.gold{color:#f0d99a}
+#quest{position:absolute;top:100px;left:20px;width:220px;padding:14px}
+.heading{font:600 12px Cinzel;color:#e9d59b;letter-spacing:1.3px;margin-bottom:9px}
+#questText{font-size:11px;line-height:1.7;color:#c4d2c0}
+#bottom{position:absolute;bottom:19px;left:50%;transform:translateX(-50%);text-align:center;width:min(620px,95vw)}
+#prompt{font:600 13px Cinzel;color:#f4e7bc;text-shadow:0 2px 8px #000;min-height:24px}
+#keys{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.key{background:#0a1715d9;border:1px solid #c6d9a044;border-radius:6px;padding:7px 10px;font-size:10px;color:#d9e4d3}
+kbd{color:#f0d99a;font-weight:bold}
+#crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #ffffffb0;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 8px #fff}
+#toast{position:absolute;top:25%;left:50%;transform:translate(-50%,-10px);opacity:0;transition:.3s;background:#10251df2;border:1px solid #d7c58a88;padding:15px 24px;border-radius:11px;text-align:center;box-shadow:0 10px 35px #0009}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast strong{display:block;font:700 18px Cinzel;color:#f0d99a;margin-bottom:5px}
+#toast span{font-size:12px;color:#d4e1d0}
+#battle{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:270px;padding:12px 15px;display:none;text-align:center}
+#battleName{font:600 14px Cinzel;color:#f2dfaa;margin-bottom:8px}
+.bar{height:9px;border-radius:10px;background:#321d1d;overflow:hidden}
+#enemyHealth{height:100%;width:100%;background:linear-gradient(90deg,#9e3434,#e16c54);transition:width .2s}
+#playerBar{height:7px;background:#243b30;border-radius:10px;overflow:hidden;margin-top:8px}
+#playerHealth{height:100%;width:100%;background:linear-gradient(90deg,#4b9c62,#9bdc83)}
+#battleHint{font-size:10px;color:#c6d4c1;margin-top:8px}
+#bestiary{position:absolute;bottom:19px;right:20px;padding:11px 14px;width:180px}
+#bestiary strong{font:600 12px Cinzel;color:#e9d59b}
+#bestiary div{font-size:11px;color:#cbd8c6;margin-top:6px}
+#start{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:linear-gradient(#07140dbb,#07140de8),radial-gradient(ellipse at center,#47684c,#09140e)}
+#startCard{width:min(530px,92vw);padding:40px 30px;text-align:center;background:linear-gradient(145deg,#183326f5,#0a1712f7);border:1px solid #d6c58b66;border-radius:20px;box-shadow:0 25px 90px #000b}
+#startCard h1{font:800 clamp(34px,7vw,56px) Cinzel;color:#e9d59b;letter-spacing:3px;margin:5px 0}
+#startCard small{font:12px Cinzel;letter-spacing:5px;color:#a9c6a4}
+#startCard p{color:#c4d2c0;line-height:1.8;font-size:13px;margin:23px 0}
+#startButton{border:1px solid #e9d59b;background:linear-gradient(135deg,#b18c48,#79602e);color:#fff8df;border-radius:8px;padding:14px 32px;font:700 13px Cinzel;letter-spacing:2px;cursor:pointer}
+#startButton:hover{filter:brightness(1.2)}
+#startCard .tip{font-size:10px;color:#829c83;margin-top:17px}
+#damage{position:absolute;inset:0;background:#a8272740;opacity:0;transition:opacity .2s}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-
-<div id="header" class="panel">
-<h2>✦ WILDBOUND</h2>
-<div id="stats">Shards: <b id="shards">0</b> | Discoveries: <b id="found">0</b>/5</div>
+<div id="ui">
+ <div id="logo" class="panel"><strong>WILDBOUND</strong><small>REALMS OF WONDER</small></div>
+ <div id="topRight" class="panel">
+  EXPLORER <strong class="gold">RANGER</strong><br>
+  ✦ SHARDS <strong class="gold" id="shards">0</strong><br>
+  REGION <strong class="gold">VERDANT WILDS</strong>
+ </div>
+ <div id="quest" class="panel">
+  <div class="heading">✧ EXPLORER'S JOURNAL</div>
+  <div id="questText">Explore the forest. Find a wild creature and discover its secrets.</div>
+ </div>
+ <div id="battle" class="panel">
+  <div id="battleName">Wild Creature</div>
+  <div class="bar"><div id="enemyHealth"></div></div>
+  <div id="playerBar"><div id="playerHealth"></div></div>
+  <div id="battleHint">F: Magic attack · E: Attempt capture</div>
+ </div>
+ <div id="crosshair"></div>
+ <div id="damage"></div>
+ <div id="toast"><strong id="toastTitle">DISCOVERY</strong><span id="toastText"></span></div>
+ <div id="bottom">
+  <div id="prompt">Enter the world to begin</div>
+  <div id="keys">
+   <div class="key"><kbd>W A S D</kbd> MOVE</div>
+   <div class="key"><kbd>MOUSE</kbd> LOOK</div>
+   <div class="key"><kbd>F</kbd> MAGIC ATTACK</div>
+   <div class="key"><kbd>E</kbd> INTERACT / CAPTURE</div>
+   <div class="key"><kbd>SHIFT</kbd> RUN</div>
+   <div class="key"><kbd>ESC</kbd> PAUSE</div>
+  </div>
+ </div>
+ <div id="bestiary" class="panel">
+  <strong>CREATURE BESTIARY</strong>
+  <div id="count">Discovered: 0 / 5</div>
+ </div>
 </div>
 
-<div id="journal" class="panel">
-<h3>Explorer Journal</h3>
-<b>A Curious Beginning</b>
-<p>Discover three creatures hidden throughout the Verdant Wilds.</p>
-<p id="quest">Progress: 0/3</p>
-<button onclick="customize()">Customize Explorer</button>
+<div id="start">
+ <div id="startCard">
+  <small>AN ADVENTURE AWAITS</small>
+  <h1>WILDBOUND</h1>
+  <small>REALMS OF WONDER</small>
+  <p>Five mysterious creatures inhabit the ancient Verdant Wilds.<br>Explore forgotten forests, discover magical beasts, and build your collection.</p>
+  <button id="startButton">ENTER THE WORLD</button>
+  <div class="tip">DESIGNED FOR DESKTOP · HEADPHONES RECOMMENDED</div>
+ </div>
 </div>
 
-<div id="collection" class="panel">
-<h3>Bestiary</h3>
-<p id="creatures">No discoveries yet...</p>
-</div>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
-<div id="message" class="panel">WASD / Arrow keys to move · Click to walk · E to discover creatures</div>
+/* --------------------------------------------------
+   WILDBOUND V2 — 3D GAME
+-------------------------------------------------- */
 
-<div id="controls" class="panel">
-<button onclick="customize()">Customize</button>
-<button onclick="showBestiary()">Bestiary</button>
-<button onclick="saveGame()">Save</button>
-</div>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91a995);
+scene.fog=new THREE.FogExp2(0x9aaf9b,0.012);
 
-<div id="modal">
-<div id="modalBox">
-<h3>Customize Explorer</h3>
-<p>Choose your explorer's name and outfit color.</p>
-<input id="playerName" maxlength="16" placeholder="Explorer name">
-<input id="playerColor" type="color" value="#b9784f">
-<button onclick="applyCustomization()">Save</button>
-<button onclick="closeModal()">Cancel</button>
-</div>
-</div>
+const camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.1,180);
+camera.position.set(0,1.7,0);
 
-<script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+document.body.appendChild(renderer.domElement);
 
-let W=0,H=0;
-function resize(){
- W=canvas.width=innerWidth;
- H=canvas.height=innerHeight;
-}
-addEventListener("resize",resize);
-resize();
-
-const world={w:2200,h:1600};
-
-let player={
- x:1100,y:800,speed:230,
- name:"Explorer",color:"#b9784f",
- target:null
-};
-
-let camera={x:0,y:0};
+const clock=new THREE.Clock();
+const keys={};
+let started=false;
+let yaw=0,pitch=0;
 let shards=0;
-let discovered=[];
-let keys={};
+let playerHealth=100;
+let activeCreature=null;
+let battle=false;
+let attackCooldown=0;
+let enemyCooldown=0;
+let toastTimeout;
+let saveTimer=0;
 
-const creatures=[
- {name:"Ember Fox",emoji:"🦊",x:760,y:510,color:"#e58a4b",rarity:"Uncommon"},
- {name:"Mossback Tortoise",emoji:"🐢",x:1450,y:650,color:"#8da878",rarity:"Common"},
- {name:"Moon Owl",emoji:"🦉",x:1080,y:1120,color:"#b9a5d4",rarity:"Rare"},
- {name:"Crystal Fawn",emoji:"🦌",x:1780,y:1080,color:"#83c7c0",rarity:"Epic"},
- {name:"Sproutling",emoji:"🌱",x:510,y:1180,color:"#a4c77a",rarity:"Common"}
-];
+const player={x:0,z:0,speed:5};
+const discovered=new Set();
+const projectiles=[];
+const creatures=[];
+const scenery=[];
 
-let trees=[];
-let seed=9281;
-function random(){
- seed=(seed*1664525+1013904223)>>>0;
- return seed/4294967296;
-}
-for(let i=0;i<260;i++){
- trees.push({
-  x:random()*world.w,
-  y:random()*world.h,
-  r:18+random()*20
- });
-}
+const $=id=>document.getElementById(id);
 
-function saveGame(){
- localStorage.setItem("wildboundSave",JSON.stringify({
-  player,shards,discovered
+function save(){
+ localStorage.setItem("wildbound3D",JSON.stringify({
+  shards,playerHealth,discovered:[...discovered]
  }));
- alert("Game saved!");
 }
-
-function loadGame(){
+function load(){
  try{
-  const data=JSON.parse(localStorage.getItem("wildboundSave"));
-  if(data){
-   Object.assign(player,data.player);
-   shards=data.shards||0;
-   discovered=data.discovered||[];
+  const d=JSON.parse(localStorage.getItem("wildbound3D"));
+  if(d){
+   shards=d.shards||0;
+   playerHealth=d.playerHealth||100;
+   (d.discovered||[]).forEach(x=>discovered.add(x));
   }
  }catch(e){}
+ $("shards").textContent=shards;
+ $("count").textContent=`Discovered: ${discovered.size} / 5`;
 }
-loadGame();
+load();
 
-function updateUI(){
- document.getElementById("shards").textContent=shards;
- document.getElementById("found").textContent=discovered.length;
- document.getElementById("quest").textContent=
-  "Progress: "+Math.min(discovered.length,3)+"/3";
- document.getElementById("creatures").innerHTML=
-  discovered.length?
-  discovered.map(n=>{
-   const c=creatures.find(x=>x.name===n);
-   return c?c.emoji+" "+c.name+"<br><small>"+c.rarity+"</small><br>":"";
-  }).join(""):"No discoveries yet...";
+function toast(title,text){
+ $("toastTitle").textContent=title;
+ $("toastText").textContent=text;
+ $("toast").classList.add("show");
+ clearTimeout(toastTimeout);
+ toastTimeout=setTimeout(()=>$("toast").classList.remove("show"),2800);
 }
 
-function customize(){
- document.getElementById("playerName").value=player.name;
- document.getElementById("playerColor").value=player.color;
- document.getElementById("modal").style.display="flex";
-}
-function closeModal(){
- document.getElementById("modal").style.display="none";
-}
-function applyCustomization(){
- player.name=document.getElementById("playerName").value||"Explorer";
- player.color=document.getElementById("playerColor").value;
- closeModal();
- saveGame();
+function material(color,roughness=1,metalness=0){
+ return new THREE.MeshStandardMaterial({color,roughness,metalness});
 }
 
-function showBestiary(){
- alert("Discovered: "+discovered.length+"/5\n"+discovered.join(", "));
+const mats={
+ grass:material(0x496c3e),
+ grass2:material(0x5b7945),
+ dirt:material(0x66553a),
+ bark:material(0x503925),
+ barkLight:material(0x785638),
+ leaves:material(0x294d32),
+ leaves2:material(0x3d6840),
+ leaves3:material(0x557746),
+ stone:material(0x69756b),
+ stoneDark:material(0x424f48),
+ gold:material(0xc6a75d,.45,.5),
+ magic:new THREE.MeshStandardMaterial({color:0x91e8b3,emissive:0x42d68a,emissiveIntensity:1.5}),
+};
+scene.add(new THREE.HemisphereLight(0xddebdc,0x34432c,2.0));
+
+const sun=new THREE.DirectionalLight(0xffe7bd,3.2);
+sun.position.set(-25,40,-15);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-45;
+sun.shadow.camera.right=45;
+sun.shadow.camera.top=45;
+sun.shadow.camera.bottom=-45;
+scene.add(sun);
+
+const fill=new THREE.DirectionalLight(0xb1d9ff,.6);
+fill.position.set(25,12,20);
+scene.add(fill);
+
+/* Ground */
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(180,180,80,80),
+ mats.grass
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.12;
+ground.receiveShadow=true;
+scene.add(ground);
+
+/* Procedural ground variation */
+for(let i=0;i<450;i++){
+ const x=(Math.random()-.5)*100;
+ const z=(Math.random()-.5)*100;
+ const r=.3+Math.random()*.9;
+ const mesh=new THREE.Mesh(
+  new THREE.SphereGeometry(r,.8,5),
+  Math.random()>.5?mats.grass2:mats.dirt
+ );
+ mesh.scale.set(1,.08,.8);
+ mesh.position.set(x,-.06,z);
+ mesh.receiveShadow=true;
+ scene.add(mesh);
 }
 
-function interact(){
- let nearest=null;
- let distance=75;
+/* Winding dirt trail */
+const trailPoints=[
+ new THREE.Vector3(0,.01,12),
+ new THREE.Vector3(1,.01,3),
+ new THREE.Vector3(-1,.01,-10),
+ new THREE.Vector3(2,.01,-22),
+ new THREE.Vector3(0,.01,-36),
+ new THREE.Vector3(-4,.01,-52),
+ new THREE.Vector3(0,.01,-68)
+];
+const trailCurve=new THREE.CatmullRomCurve3(trailPoints);
+const trail=new THREE.Mesh(
+ new THREE.TubeGeometry(trailCurve,100,3.1,8,false),
+ new THREE.MeshStandardMaterial({color:0x786447,roughness:1})
+);
+trail.position.y=.01;
+scene.add(trail);
 
- for(const c of creatures){
-  const d=Math.hypot(player.x-c.x,player.y-c.y);
-  if(d<distance){
-   nearest=c;
-   distance=d;
+/* Trees */
+function makeTree(x,z,scale=1){
+ const group=new THREE.Group();
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.25*scale,.48*scale,4.8*scale,9),
+  mats.bark
+ );
+ trunk.position.y=2.4*scale;
+ trunk.castShadow=true;
+ trunk.receiveShadow=true;
+ group.add(trunk);
+
+ for(let i=0;i<5;i++){
+  const size=(2.0-i*.19)*scale;
+  const crown=new THREE.Mesh(
+   new THREE.IcosahedronGeometry(size,2),
+   [mats.leaves,mats.leaves2,mats.leaves3][i%3]
+  );
+  crown.position.set(
+   (Math.random()-.5)*.5*scale,
+   (4.1+i*.58)*scale,
+   (Math.random()-.5)*.5*scale
+  );
+  crown.scale.set(1,.85,1);
+  crown.castShadow=true;
+  group.add(crown);
+ }
+ group.position.set(x,0,z);
+ scene.add(group);
+ scenery.push(group);
+}
+
+for(let i=0;i<150;i++){
+ let x=(Math.random()-.5)*95;
+ let z=(Math.random()-.5)*100;
+ if(Math.abs(x)<5&&z> -55&&z<15)continue;
+ makeTree(x,z,.8+Math.random()*.8);
+}
+
+/* Rocks */
+for(let i=0;i<95;i++){
+ const rock=new THREE.Mesh(
+  new THREE.DodecahedronGeometry(.4+Math.random()*1.1,1),
+  Math.random()>.5?mats.stone:mats.stoneDark
+ );
+ rock.position.set((Math.random()-.5)*85,.2,(Math.random()-.5)*90);
+ rock.scale.y=.6+Math.random()*.6;
+ rock.rotation.set(Math.random(),Math.random(),Math.random());
+ rock.castShadow=true;
+ rock.receiveShadow=true;
+ scene.add(rock);
+}
+
+/* Grass clusters */
+const grassMat=new THREE.MeshStandardMaterial({color:0x7b9b56,side:THREE.DoubleSide});
+const bladeGeo=new THREE.ConeGeometry(.07,.7,3);
+for(let i=0;i<1000;i++){
+ const x=(Math.random()-.5)*90;
+ const z=(Math.random()-.5)*90;
+ const blade=new THREE.Mesh(bladeGeo,grassMat);
+ blade.position.set(x,.3,z);
+ blade.rotation.z=(Math.random()-.5)*.5;
+ blade.scale.setScalar(.5+Math.random());
+ scene.add(blade);
+}
+
+/* Flowers */
+for(let i=0;i<150;i++){
+ const x=(Math.random()-.5)*65;
+ const z=(Math.random()-.5)*80;
+ const group=new THREE.Group();
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.35,5),material(0x47783c));
+ stem.position.y=.17;
+ group.add(stem);
+ const petal=new THREE.Mesh(
+  new THREE.SphereGeometry(.13,8,6),
+  material([0xd9c3ec,0xe7d68a,0xe4a6a2,0xc7e3b1][i%4])
+ );
+ petal.position.y=.38;
+ petal.scale.set(1,.65,1);
+ group.add(petal);
+ group.position.set(x,0,z);
+ scene.add(group);
+}
+
+/* Ancient arch in the distance */
+function makeArch(){
+ const group=new THREE.Group();
+ const stone=material(0x777d6c);
+ const left=new THREE.Mesh(new THREE.BoxGeometry(.8,5,1),stone);
+ left.position.set(-2.5,2.5,0);
+ const right=left.clone();
+ right.position.x=2.5;
+ group.add(left,right);
+ const top=new THREE.Mesh(new THREE.TorusGeometry(2.5,.42,12,32,Math.PI),stone);
+ top.position.y=5;
+ top.rotation.z=Math.PI;
+ group.add(top);
+ const rune=new THREE.PointLight(0x78d9ad,4,12);
+ rune.position.set(0,3,0);
+ group.add(rune);
+ const ring=new THREE.Mesh(
+  new THREE.TorusGeometry(1.8,.035,8,48),
+  mats.magic
+ );
+ ring.position.set(0,3,0);
+ group.add(ring);
+ group.position.set(0,0,-65);
+ scene.add(group);
+}
+makeArch();
+
+/* --------------------------------------------------
+   CREATURE MODEL BUILDER
+-------------------------------------------------- */
+function sphere(parent,name,scale,pos,mat){
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),mat);
+ mesh.name=name;
+ mesh.scale.set(...scale);
+ mesh.position.set(...pos);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+function limb(parent,pos,scale,mat){
+ return sphere(parent,"limb",scale,pos,mat);
+}
+function addGlow(parent,color=0x8de5bd){
+ const light=new THREE.PointLight(color,1.2,4);
+ light.position.y=1;
+ parent.add(light);
+}
+
+function makeCreature(type,x,z){
+ const root=new THREE.Group();
+ const body=new THREE.Group();
+ root.add(body);
+ const parts=[];
+ let main,lightColor;
+ if(type==="Ember Fox"){
+  main=material(0xc96b32,.85);
+  lightColor=0xff9a47;
+  sphere(body,"body",[.72,.53,1.0],[0,.85,0],main);
+  sphere(body,"chest",[.38,.48,.48],[0,.85,.67],material(0xe9d1a8));
+  sphere(body,"head",[.52,.48,.52],[0,1.5,.77],main);
+  sphere(body,"muzzle",[.28,.23,.3],[0,1.37,1.2],material(0xf0d6b4));
+  sphere(body,"nose",[.09,.08,.09],[0,1.4,1.48],material(0x30241f));
+  for(const s of [-1,1]){
+   const ear=new THREE.Mesh(new THREE.ConeGeometry(.18,.48,8),main);
+   ear.position.set(s*.34,2,.72);
+   ear.rotation.z=s*-.18;
+   body.add(ear);
+   sphere(body,"eye",[.07,.08,.045],[s*.23,1.57,1.22],material(0x241a13));
+   const leg=limb(body,[s*.43,.38,.45],[.13,.39,.14],main);
+   const leg2=limb(body,[s*.43,.38,-.48],[.13,.39,.14],main);
+   parts.push(leg,leg2);
   }
+  const tail=sphere(body,"tail",[.28,.3,.9],[0,1.25,-1.05],main);
+  tail.rotation.x=-.5;
+  sphere(body,"tailtip",[.24,.25,.28],[0,1.58,-1.72],material(0xf1e6d1));
+ }else if(type==="Moon Owl"){
+  main=material(0x80694f);
+  lightColor=0xc5a7ff;
+  sphere(body,"body",[.68,.85,.5],[0,1,0],main);
+  sphere(body,"head",[.55,.52,.52],[0,1.85,.05],material(0x9a8263));
+  for(const s of [-1,1]){
+   const tuft=new THREE.Mesh(new THREE.ConeGeometry(.18,.5,8),main);
+   tuft.position.set(s*.35,2.3,.05);
+   body.add(tuft);
+   sphere(body,"eye",[.19,.19,.09],[s*.22,1.9,.49],material(0xf0c84e));
+   sphere(body,"pupil",[.075,.11,.045],[s*.22,1.9,.56],material(0x211d19));
+   const wing=sphere(body,"wing",[.25,.58,.16],[s*.65,1.1,0],main);
+   wing.rotation.z=s*-.3;
+   parts.push(wing);
+   limb(body,[s*.25,.3,.08],[.08,.3,.08],material(0xb28d4f));
+  }
+  const beak=new THREE.Mesh(new THREE.ConeGeometry(.13,.35,6),material(0xdca34a));
+  beak.position.set(0,1.68,.56);
+  beak.rotation.x=Math.PI/2;
+  body.add(beak);
+ }else if(type==="Crystal Fawn"){
+  main=material(0xa18a69);
+  lightColor=0x7fe9ed;
+  sphere(body,"body",[.55,.52,.88],[0,1.1,0],main);
+  sphere(body,"neck",[.3,.65,.32],[0,1.55,.55],main);
+  sphere(body,"head",[.4,.4,.45],[0,2.05,.7],material(0xbca58a));
+  for(const s of [-1,1]){
+   const leg=limb(body,[s*.32,.53,.5],[.09,.52,.1],main);
+   const leg2=limb(body,[s*.32,.53,-.48],[.09,.52,.1],main);
+   parts.push(leg,leg2);
+   const ear=new THREE.Mesh(new THREE.ConeGeometry(.1,.38,6),main);
+   ear.position.set(s*.35,2.27,.65);
+   ear.rotation.z=s*-.55;
+   body.add(ear);
+   const horn=new THREE.Mesh(new THREE.ConeGeometry(.12,.8,5),mats.magic);
+   horn.position.set(s*.22,2.75,.7);
+   horn.rotation.z=s*.22;
+   body.add(horn);
+   sphere(body,"eye",[.055,.065,.04],[s*.17,2.1,1.08],material(0x24231e));
+  }
+  sphere(body,"crystal",[.3,.4,.25],[0,1.55,-.2],mats.magic);
+ }else if(type==="Mossback Tortoise"){
+  main=material(0x587a4d);
+  lightColor=0x9ee18a;
+  sphere(body,"shell",[.92,.67,1],[0,.95,0],material(0x655b3d));
+  sphere(body,"shelltop",[.8,.45,.87],[0,1.27,0],material(0x7b8a4b));
+  sphere(body,"head",[.38,.32,.45],[0,.82,.95],main);
+  for(const s of [-1,1]){
+   limb(body,[s*.62,.38,.55],[.22,.28,.25],main);
+   limb(body,[s*.62,.38,-.55],[.22,.28,.25],main);
+   sphere(body,"eye",[.06,.06,.04],[s*.23,.92,1.3],material(0x1c2017));
+  }
+ }else{
+  main=material(0x6eae65);
+  lightColor=0xa6e78c;
+  sphere(body,"body",[.43,.48,.42],[0,.65,0],main);
+  sphere(body,"head",[.48,.48,.43],[0,1.35,.12],material(0x82c777));
+  for(const s of [-1,1]){
+   const ear=new THREE.Mesh(new THREE.ConeGeometry(.16,.55,7),main);
+   ear.position.set(s*.27,1.8,.1);
+   body.add(ear);
+   sphere(body,"eye",[.065,.075,.04],[s*.17,1.42,.51],material(0x19251b));
+   limb(body,[s*.28,.28,.15],[.12,.3,.12],main);
+  }
+  sphere(body,"leaf",[.25,.12,.35],[0,1.9,-.15],material(0x9acb62));
  }
-
- if(!nearest){
-  document.getElementById("message").textContent="No creature nearby. Explore the forest!";
-  return;
- }
-
- if(discovered.includes(nearest.name)){
-  document.getElementById("message").textContent="You already discovered "+nearest.name;
-  return;
- }
-
- discovered.push(nearest.name);
- let reward=nearest.rarity==="Epic"?25:nearest.rarity==="Rare"?15:10;
- shards+=reward;
- updateUI();
- saveGame();
-
- document.getElementById("message").textContent=
-  "Discovered "+nearest.name+"! +"+reward+" shards!";
-}
-
-addEventListener("keydown",e=>{
- const k=e.key.toLowerCase();
- keys[k]=true;
- if(k==="e")interact();
- if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
-});
-addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
-
-canvas.addEventListener("click",e=>{
- player.target={
-  x:e.clientX+camera.x,
-  y:e.clientY+camera.y
+ root.add(new THREE.Group());
+ addGlow(root,lightColor);
+ root.position.set(x,0,z);
+ root.userData={
+  type,hp:100,maxHp:100,alive:true,
+  homeX:x,homeZ:z,
+  wanderTime:Math.random()*6,
+  phase:Math.random()*6,
+  speed:.6+Math.random()*.4,
+  body,parts,lightColor
  };
+ scene.add(root);
+ creatures.push(root);
+ return root;
+}
+
+makeCreature("Ember Fox",-5,-15);
+makeCreature("Moon Owl",8,-27);
+makeCreature("Crystal Fawn",5,-42);
+makeCreature("Mossback Tortoise",-10,-34);
+makeCreature("Sproutling",12,-12);
+
+/* Magical floating particles */
+const particleGeo=new THREE.BufferGeometry();
+const particlePositions=new Float32Array(450*3);
+for(let i=0;i<450;i++){
+ particlePositions[i*3]=(Math.random()-.5)*65;
+ particlePositions[i*3+1]=Math.random()*9;
+ particlePositions[i*3+2]=(Math.random()-.5)*75;
+}
+particleGeo.setAttribute("position",new THREE.BufferAttribute(particlePositions,3));
+const particleMat=new THREE.PointsMaterial({color:0xc7edaa,size:.095,transparent:true,opacity:.7});
+const particles=new THREE.Points(particleGeo,particleMat);
+scene.add(particles);
+
+/* Player position and camera */
+function updateCamera(){
+ camera.position.set(player.x,1.7,player.z);
+ camera.rotation.order="YXZ";
+ camera.rotation.y=yaw;
+ camera.rotation.x=pitch;
+}
+function lockMouse(){
+ renderer.domElement.requestPointerLock?.();
+}
+$("startButton").addEventListener("click",()=>{
+ started=true;
+ $("start").style.display="none";
+ lockMouse();
+ toast("WELCOME, EXPLORER","The Verdant Wilds await.");
 });
-
-function drawWorld(){
- ctx.fillStyle="#294b37";
- ctx.fillRect(0,0,world.w,world.h);
-
- // Forest clearings
- for(let i=0;i<35;i++){
-  ctx.fillStyle=i%2?"#31563c":"#355b40";
-  ctx.beginPath();
-  ctx.ellipse((i*593)%world.w,(i*887)%world.h,150,85,0,0,Math.PI*2);
-  ctx.fill();
+document.addEventListener("mousemove",e=>{
+ if(document.pointerLockElement===renderer.domElement&&started){
+  yaw-=e.movementX*.002;
+  pitch-=e.movementY*.002;
+  pitch=Math.max(-1.25,Math.min(1.25,pitch));
  }
+});
+renderer.domElement.addEventListener("click",()=>{
+ if(started&&document.pointerLockElement!==renderer.domElement)lockMouse();
+});
+document.addEventListener("keydown",e=>{
+ keys[e.code]=true;
+ if(e.code==="KeyE"&&!e.repeat)interact();
+ if(e.code==="KeyF"&&!e.repeat)attack();
+ if(e.code==="Escape"){}
+});
+document.addEventListener("keyup",e=>keys[e.code]=false);
 
- // Winding path
- ctx.strokeStyle="#958365";
- ctx.lineWidth=75;
- ctx.lineCap="round";
- ctx.beginPath();
- ctx.moveTo(250,840);
- ctx.bezierCurveTo(560,720,570,400,980,480);
- ctx.bezierCurveTo(1330,560,1300,930,1710,850);
- ctx.stroke();
-
- // Pond
- ctx.fillStyle="#477f7b";
- ctx.beginPath();
- ctx.ellipse(1110,810,205,130,-.25,0,Math.PI*2);
- ctx.fill();
-
- // Trees
- for(const t of trees){
-  ctx.fillStyle="#203b2b";
-  ctx.beginPath();
-  ctx.ellipse(t.x+4,t.y+13,t.r,t.r*.65,0,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.fillStyle="#32643d";
-  ctx.beginPath();
-  ctx.arc(t.x,t.y,t.r,0,Math.PI*2);
-  ctx.fill();
-
-  ctx.fillStyle="#4b8050";
-  ctx.beginPath();
-  ctx.arc(t.x-5,t.y-6,t.r*.65,0,Math.PI*2);
-  ctx.fill();
- }
-
- // Ancient arch
- ctx.fillStyle="#89947a";
- ctx.fillRect(1060,360,18,78);
- ctx.fillRect(1128,360,18,78);
- ctx.fillRect(1054,350,98,17);
- ctx.fillStyle="#c4d59a";
- ctx.font="12px Arial";
- ctx.textAlign="center";
- ctx.fillText("OLD WAYSTONE",1102,330);
-}
-
-function drawCreature(c){
- ctx.fillStyle="#15251c";
- ctx.beginPath();
- ctx.ellipse(c.x,c.y+13,17,7,0,0,Math.PI*2);
- ctx.fill();
-
- ctx.fillStyle=c.color;
- ctx.beginPath();
- ctx.arc(c.x,c.y,13,0,Math.PI*2);
- ctx.fill();
-
- ctx.fillStyle="white";
- ctx.beginPath();
- ctx.arc(c.x-4,c.y-3,2,0,Math.PI*2);
- ctx.arc(c.x+4,c.y-3,2,0,Math.PI*2);
- ctx.fill();
-
- if(!discovered.includes(c.name)){
-  ctx.strokeStyle="#f1e5a0";
-  ctx.beginPath();
-  ctx.arc(c.x,c.y,19,0,Math.PI*2);
-  ctx.stroke();
- }
-
- ctx.fillStyle="white";
- ctx.font="11px Arial";
- ctx.textAlign="center";
- ctx.fillText(c.name,c.x,c.y-24);
-}
-
-function drawPlayer(){
- ctx.fillStyle="#14251c";
- ctx.beginPath();
- ctx.ellipse(player.x,player.y+13,14,7,0,0,Math.PI*2);
- ctx.fill();
-
- ctx.fillStyle=player.color;
- ctx.beginPath();
- ctx.arc(player.x,player.y-3,8,0,Math.PI*2);
- ctx.fill();
-
- ctx.fillStyle="#d9b28b";
- ctx.beginPath();
- ctx.arc(player.x,player.y-12,6,0,Math.PI*2);
- ctx.fill();
-
- ctx.fillStyle="white";
- ctx.font="12px Arial";
- ctx.textAlign="center";
- ctx.fillText(player.name,player.x,player.y-25);
-}
-
-let last=performance.now();
-
-function gameLoop(now){
- const dt=Math.min((now-last)/1000,.04);
- last=now;
-
- let dx=0,dy=0;
-
- if(keys.w||keys.arrowup)dy--;
- if(keys.s||keys.arrowdown)dy++;
- if(keys.a||keys.arrowleft)dx--;
- if(keys.d||keys.arrowright)dx++;
-
- if(dx||dy){
-  const len=Math.hypot(dx,dy);
-  player.x+=dx/len*player.speed*dt;
-  player.y+=dy/len*player.speed*dt;
-  player.target=null;
- }else if(player.target){
-  const vx=player.target.x-player.x;
-  const vy=player.target.y-player.y;
-  const d=Math.hypot(vx,vy);
-  if(d<5)player.target=null;
-  else{
-   player.x+=vx/d*Math.min(player.speed*dt,d);
-   player.y+=vy/d*Math.min(player.speed*dt,d);
+/* Nearest creature in front of player */
+function getTarget(maxDistance=13){
+ let best=null,bestDistance=maxDistance;
+ const direction=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ for(const c of creatures){
+  if(!c.userData.alive)continue;
+  const dx=c.position.x-player.x;
+  const dz=c.position.z-player.z;
+  const d=Math.hypot(dx,dz);
+  if(d>bestDistance)continue;
+  const toward=new THREE.Vector3(dx,0,dz).normalize();
+  if(d<3.5||direction.dot(toward)>.55){
+   best=c;bestDistance=d;
   }
  }
-
- player.x=Math.max(20,Math.min(world.w-20,player.x));
- player.y=Math.max(20,Math.min(world.h-20,player.y));
-
- camera.x=Math.max(0,Math.min(world.w-W,player.x-W/2));
- camera.y=Math.max(0,Math.min(world.h-H,player.y-H/2));
-
- ctx.clearRect(0,0,W,H);
- ctx.save();
- ctx.translate(-camera.x,-camera.y);
-
- drawWorld();
- creatures.forEach(drawCreature);
- drawPlayer();
-
- ctx.restore();
-
- requestAnimationFrame(gameLoop);
+ return best;
 }
 
-updateUI();
-requestAnimationFrame(gameLoop);
+/* Start a battle */
+function startBattle(c){
+ if(battle)return;
+ activeCreature=c;
+ battle=true;
+ enemyCooldown=1.2;
+ $("battle").style.display="block";
+ $("battleName").textContent=c.userData.type;
+ updateBattleUI();
+ toast("WILD CREATURE","A "+c.userData.type+" is approaching!");
+}
+function updateBattleUI(){
+ if(!activeCreature)return;
+ $("enemyHealth").style.width=Math.max(0,activeCreature.userData.hp)+"%";
+ $("playerHealth").style.width=playerHealth+"%";
+}
+function endBattle(){
+ battle=false;
+ activeCreature=null;
+ $("battle").style.display="none";
+}
+
+/* Player magical attack */
+function attack(){
+ if(!started||attackCooldown>0)return;
+ attackCooldown=.55;
+ const target=getTarget(15);
+ if(!target){
+  toast("NO TARGET","Look toward a nearby creature.");
+  return;
+ }
+ if(!battle)startBattle(target);
+ if(activeCreature!==target)return;
+ const orb=new THREE.Mesh(
+  new THREE.SphereGeometry(.16,12,12),
+  new THREE.MeshStandardMaterial({color:0x9cf5db,emissive:0x4be9ae,emissiveIntensity:3})
+ );
+ orb.position.copy(camera.position);
+ orb.userData={target,life:1.2};
+ scene.add(orb);
+ projectiles.push(orb);
+}
+
+/* Capture / interaction */
+function interact(){
+ if(!started)return;
+ if(!battle){
+  const target=getTarget(8);
+  if(target){
+   startBattle(target);
+   return;
+  }
+  toast("EXPLORE","Find a creature in the forest.");
+  return;
+ }
+ if(!activeCreature)return;
+ if(activeCreature.userData.hp>25){
+  toast("TOO STRONG!","Weaken the creature before trying to capture it.");
+  return;
+ }
+ const type=activeCreature.userData.type;
+ discovered.add(type);
+ shards+=30;
+ $("shards").textContent=shards;
+ $("count").textContent=`Discovered: ${discovered.size} / 5`;
+ $("questText").textContent=discovered.size===5?
+  "All five creatures of the Verdant Wilds have joined your bestiary!":
+  `Creature captured! Find the remaining creatures. ${discovered.size} / 5 discovered.`;
+ activeCreature.userData.alive=false;
+ scene.remove(activeCreature);
+ toast("CREATURE CAPTURED",type+" joined your bestiary! +30 shards");
+ endBattle();
+ save();
+}
+
+/* Creature AI */
+function updateCreatures(dt,time){
+ for(const c of creatures){
+  const u=c.userData;
+  if(!u.alive)continue;
+  const dx=player.x-c.position.x;
+  const dz=player.z-c.position.z;
+  const distance=Math.hypot(dx,dz);
+  u.phase+=dt*2;
+  u.body.position.y=Math.sin(u.phase)*.055;
+  u.body.rotation.z=Math.sin(u.phase*.7)*.035;
+
+  if(battle&&activeCreature===c){
+   if(distance>2.2){
+    c.position.x+=dx/distance*dt*1.2;
+    c.position.z+=dz/distance*dt*1.2;
+   }
+   c.rotation.y=Math.atan2(dx,dz);
+   enemyCooldown-=dt;
+   if(enemyCooldown<=0){
+    enemyCooldown=2.0;
+    playerHealth=Math.max(0,playerHealth-7);
+    updateBattleUI();
+    $("damage").style.opacity=".8";
+    setTimeout(()=>$("damage").style.opacity="0",150);
+    if(playerHealth<=0){
+     playerHealth=100;
+     player.x=0;player.z=0;
+     endBattle();
+     toast("RECOVERED","You returned safely to the forest entrance.");
+     save();
+    }else{
+     toast("MAGIC HIT","The creature's magic affected you!");
+    }
+   }
+  }else{
+   u.wanderTime-=dt;
+   if(u.wanderTime<=0){
+    u.wanderTime=2+Math.random()*4;
+    u.targetX=u.homeX+(Math.random()-.5)*7;
+    u.targetZ=u.homeZ+(Math.random()-.5)*7;
+   }
+   const tx=u.targetX??u.homeX;
+   const tz=u.targetZ??u.homeZ;
+   const wx=tx-c.position.x;
+   const wz=tz-c.position.z;
+   const wd=Math.hypot(wx,wz);
+   if(wd>.4){
+    c.position.x+=wx/wd*dt*u.speed;
+    c.position.z+=wz/wd*dt*u.speed;
+    c.rotation.y=Math.atan2(wx,wz);
+   }
+   if(distance<5&&!battle){
+    startBattle(c);
+   }
+  }
+ }
+}
+
+/* Magical projectiles */
+function updateProjectiles(dt){
+ for(let i=projectiles.length-1;i>=0;i--){
+  const p=projectiles[i];
+  const target=p.userData.target;
+  if(!target.userData.alive){
+   scene.remove(p);projectiles.splice(i,1);continue;
+  }
+  const destination=target.position.clone().add(new THREE.Vector3(0,1.1,0));
+  const direction=destination.clone().sub(p.position);
+  const distance=direction.length();
+  if(distance<.65){
+   target.userData.hp=Math.max(0,target.userData.hp-25);
+   updateBattleUI();
+   scene.remove(p);projectiles.splice(i,1);
+   if(target.userData.hp<=0){
+    target.userData.hp=20;
+    toast("CREATURE WEAKENED","It is ready for a capture attempt!");
+    updateBattleUI();
+   }
+   continue;
+  }
+  p.position.add(direction.normalize().multiplyScalar(dt*22));
+  p.userData.life-=dt;
+  if(p.userData.life<=0){
+   scene.remove(p);projectiles.splice(i,1);
+  }
+ }
+}
+
+/* Movement and collisions */
+function updatePlayer(dt){
+ if(!started)return;
+ const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+ const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ let speed=keys.ShiftLeft||keys.ShiftRight?8:5;
+ if(battle)speed*=.75;
+ const length=Math.hypot(forward,side)||1;
+ const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
+ const rx=Math.cos(yaw),rz=-Math.sin(yaw);
+ const dx=(fx*forward+rx*side)/length*speed*dt;
+ const dz=(fz*forward+rz*side)/length*speed*dt;
+ player.x+=dx;
+ player.z+=dz;
+ player.x=Math.max(-65,Math.min(65,player.x));
+ player.z=Math.max(-75,Math.min(75,player.z));
+ updateCamera();
+}
+
+/* Interface */
+function updatePrompt(){
+ if(!started)return;
+ if(battle){
+  if(activeCreature){
+   $("prompt").textContent=activeCreature.userData.hp<=25?
+    "Press E to capture this creature!":"Press F to cast a magical attack";
+  }
+  return;
+ }
+ const target=getTarget(8);
+ $("prompt").textContent=target?
+  "Press E to approach "+target.userData.type:
+  "Explore the forest. Look for creatures and ancient ruins.";
+}
+
+/* Main game loop */
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ const time=clock.elapsedTime;
+ if(started){
+  updatePlayer(dt);
+  updateCreatures(dt,time);
+  updateProjectiles(dt);
+  attackCooldown=Math.max(0,attackCooldown-dt);
+  saveTimer+=dt;
+  if(saveTimer>8){saveTimer=0;save()}
+  updatePrompt();
+ }
+ particles.rotation.y=time*.008;
+ renderer.render(scene,camera);
+}
+animate();
+
+/* Window resize */
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
 </script>
 </body>
 </html>
