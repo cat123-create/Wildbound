@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wildbound</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:#101713;
+  color:#edf3e9;
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:22px;
+  background:#1b2920;
+  border-bottom:1px solid #425344;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+h1 { margin:0; letter-spacing:4px; }
+main { max-width:950px; margin:auto; padding:24px; }
+.panel {
+  background:#1b2920;
+  border:1px solid #405344;
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:20px;
+}
+button {
+  background:#b48a42;
+  color:#17170f;
+  border:0;
+  border-radius:7px;
+  padding:12px 18px;
+  font-weight:bold;
+  cursor:pointer;
+  margin:5px;
+}
+button:hover { background:#d4ad66; }
+button:disabled { opacity:.4; cursor:not-allowed; }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:14px;
+}
+.creature {
+  background:#26382c;
+  border:1px solid #50644f;
+  border-radius:10px;
+  padding:15px;
+  text-align:center;
+}
+.art {
+  font-size:65px;
+  padding:15px;
+}
+.muted { color:#aab9a9; }
+.gold { color:#e6c477; }
+#message { min-height:30px; color:#e6c477; }
+nav { display:flex; flex-wrap:wrap; gap:5px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>WILDBOUND</h1>
+  <span class="gold">VERSION 0.1</span>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Your Adventure</h2>
+    <p class="muted">Welcome, Explorer. A mysterious world awaits.</p>
+    <p>Level: <b id="level">1</b></p>
+    <p>Gold: <b id="gold">100</b></p>
+    <p>Creatures discovered: <b id="count">0</b></p>
+  </section>
+
+  <section class="panel">
+    <h2>Emerald Forest</h2>
+    <p class="muted">An ancient forest filled with mysterious creatures.</p>
+    <button onclick="discover()">Explore & Discover</button>
+    <p id="message"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Your Collection</h2>
+    <div class="grid" id="collection"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Creature Training</h2>
+    <p class="muted">Select a creature from your collection to train it.</p>
+    <div id="training">No creatures yet.</div>
+  </section>
+
+  <section class="panel">
+    <h2>Adventure Journal</h2>
+    <div id="journal" class="muted">Your adventure begins...</div>
+  </section>
+</main>
+
+<script>
+const species = [
+  {name:"Ember Fox",art:"🦊",rarity:"Common",power:12},
+  {name:"Moon Owl",art:"🦉",rarity:"Common",power:14},
+  {name:"Forest Wolf",art:"🐺",rarity:"Common",power:16},
+  {name:"Crystal Bear",art:"🐻",rarity:"Rare",power:25},
+  {name:"Storm Griffin",art:"🦅",rarity:"Epic",power:40},
+  {name:"Ancient Dragon",art:"🐉",rarity:"Legendary",power:65}
+];
+
+let game = JSON.parse(localStorage.getItem("wildbound-save") || "null") || {
+  gold:100,
+  level:1,
+  creatures:[],
+  journal:["You entered the Emerald Forest."]
+};
+
+let selected = null;
+
+function save() {
+  localStorage.setItem("wildbound-save",JSON.stringify(game));
+}
+
+function update() {
+  document.getElementById("gold").textContent=game.gold;
+  document.getElementById("level").textContent=game.level;
+  document.getElementById("count").textContent=game.creatures.length;
+
+  document.getElementById("collection").innerHTML=
+    game.creatures.map((c,i)=>`
+      <div class="creature">
+        <div class="art">${c.art}</div>
+        <h3>${c.name}</h3>
+        <p class="gold">${c.rarity}</p>
+        <p>Level ${c.level} · Power ${c.power}</p>
+        <button onclick="selectCreature(${i})">Select</button>
+      </div>
+    `).join("") || "<p>No creatures discovered yet!</p>";
+
+  document.getElementById("journal").innerHTML=
+    game.journal.slice(0,8).map(x=>"<p>"+x+"</p>").join("");
+
+  save();
+}
+
+function discover() {
+  const roll=Math.random();
+  let rarity="Common";
+  if(roll<0.015) rarity="Legendary";
+  else if(roll<0.07) rarity="Epic";
+  else if(roll<0.25) rarity="Rare";
+
+  const possible=species.filter(s=>s.rarity===rarity);
+  const s=possible[Math.floor(Math.random()*possible.length)];
+
+  const creature={
+    name:s.name,
+    art:s.art,
+    rarity:s.rarity,
+    power:s.power,
+    level:1
+  };
+
+  game.creatures.push(creature);
+  game.journal.unshift("Discovered a "+s.rarity+" "+s.name+"!");
+  document.getElementById("message").textContent=
+    "You discovered a "+s.rarity+" "+s.name+"!";
+  update();
+}
+
+function selectCreature(i) {
+  selected=i;
+  const c=game.creatures[i];
+
+  document.getElementById("training").innerHTML=`
+    <h3>${c.art} ${c.name}</h3>
+    <p>Level: ${c.level}</p>
+    <p>Power: ${c.power}</p>
+    <p>Training costs 25 gold.</p>
+    <button onclick="train()">Train Creature</button>
+  `;
+}
+
+function train() {
+  if(selected===null) return;
+  if(game.gold<25) {
+    alert("Not enough gold!");
+    return;
+  }
+
+  const c=game.creatures[selected];
+  game.gold-=25;
+  c.level++;
+  c.power+=5;
+
+  game.journal.unshift(c.name+" reached level "+c.level+"!");
+  update();
+  selectCreature(selected);
+}
+
+update();
+</script>
+</body>
+</html>
